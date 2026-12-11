@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createBackground } from '../src/background.js';
@@ -30,7 +31,7 @@ async function proposal(world, agent = don, anchor = origin, id = 'don:chose') {
     status: 'executed', call: { name: 'lalo_calendar', arguments: args }, result } };
 }
 
-test('Thursday’s choice survives restart; Wednesday cannot see it; another agent and a one-read override stay independent', async () => {
+test('Thursday’s choice survives restart; Wednesday cannot see it; another agent and a one-read override stay independent', { skip: amlMissing }, async () => {
   const world = await fixture(), before = world.journal();
   const action = await proposal(world);
   assert.equal(world.journal(), before);
@@ -75,7 +76,7 @@ test('Thursday’s choice survives restart; Wednesday cannot see it; another age
   assert.equal((await restored.receive(action)).receipts, 0);
 });
 
-test('one concurrent choice wins; wrong agent, future cutoff, forged result and malformed imported history are rejected', async () => {
+test('one concurrent choice wins; wrong agent, future cutoff, forged result and malformed imported history are rejected', { skip: amlMissing }, async () => {
   const world = await fixture(), before = world.journal();
   const a = await proposal(world), b = await proposal(world, don, event, 'don:other-choice');
   for (const edit of [f => { f.agent = other; }, f => { f.receivedAt--; }, f => { f.trace.result.data.originProposal.originId = event; },
@@ -98,7 +99,7 @@ test('one concurrent choice wins; wrong agent, future cutoff, forged result and 
   }
 });
 
-test('saved v3 and v4 contexts replay under the policy that produced them', async () => {
+test('saved v3 and v4 contexts replay under the policy that produced them', { skip: amlMissing }, async () => {
   const world = await fixture();
   // Captured from the v3 selector at f79272a on the same synthetic world.
   const v3 = JSON.parse(await readFile(new URL('./fixtures/background-v3.json', import.meta.url), 'utf8'));

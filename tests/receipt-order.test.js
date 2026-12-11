@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { FactLedger } from '../src/ledger.js';
 import { createToolHost } from '../src/tools.js';
@@ -12,7 +13,7 @@ const tuesday = Date.UTC(2026, 10, 3, 12), thursday = Date.UTC(2026, 10, 5, 12),
 const fact = { subject: 'agent:don-eduardo', predicate: 'observation', validTo: null, source: 'fixture:observer', value: true };
 const pair = (host, id, compareToId, knownAt = friday, extra = {}) => host.call('lalo_calendar', { id, compareToId, knownAt, ...extra });
 
-test('Tuesday arrives on Friday, Thursday arrives on Thursday: each ordering names its exact revisions at one cutoff', async () => {
+test('Tuesday arrives on Friday, Thursday arrives on Thursday: each ordering names its exact revisions at one cutoff', { skip: amlMissing }, async () => {
   const world = new FactLedger();
   world.add({ ...fact, id: 'thursday', validFrom: thursday, recordedAt: thursday });
   world.add({ ...fact, id: 'tuesday', validFrom: tuesday, recordedAt: friday });
@@ -40,7 +41,7 @@ test('Tuesday arrives on Friday, Thursday arrives on Thursday: each ordering nam
     call: { name: 'lalo_calendar', arguments: args }, result }).read()).comparison, 'match');
 });
 
-test('millisecond boundaries, independent ties, calendar range, personal origin and result budgets', async () => {
+test('millisecond boundaries, independent ties, calendar range, personal origin and result budgets', { skip: amlMissing }, async () => {
   const world = new FactLedger();
   world.add({ ...fact, id: 'a', validFrom: -1, recordedAt: 0 });
   world.add({ ...fact, id: 'b', validFrom: 0, recordedAt: 0 });
@@ -63,7 +64,7 @@ test('millisecond boundaries, independent ties, calendar range, personal origin 
   assert.ok(!Object.hasOwn((await host.call('lalo_calendar', { id: 'a', knownAt: 2 })).data.calendar, 'comparison'));
 });
 
-test('ingesting a pair read does not assign attention to either operand', async () => {
+test('ingesting a pair read does not assign attention to either operand', { skip: amlMissing }, async () => {
   const world = await createBackground();
   await world.receive({ kind: 'usgs', receivedAt: QUAKETIME + 2000, feed: collection(quake(), quake({ id: 'second' })) });
   const snapshot = world.journal(), knownAt = QUAKETIME + 2000, updated = QUAKETIME + 1000;

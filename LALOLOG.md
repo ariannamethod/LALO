@@ -3,6 +3,26 @@
 The engineering record. New entries first. README keeps the pulse; this file
 keeps the measurements, decisions, sources and scars.
 
+## 2026-12-11 — A missing calendar names itself once
+
+Starting at `a6538ce`, run the core gate in a fresh clone without
+`deps/aml`. The runtime already raised `CALENDAR_UNAVAILABLE` with the
+initialization instruction, but 31 tests read a successful reading anyway and
+failed 31 times with secondary errors such as “Cannot read properties of
+undefined (reading 'calendar')”. The cause was absent from the summary.
+
+* `tests/aml.js` checks for `deps/aml/janus/calendar_browser.mjs`. The 31 tests
+  that read through JANUS.CALENDAR take `{ skip: amlMissing }` and report the
+  submodule command as their skip reason. Tests in the same files that never
+  reach the calendar keep running.
+* `tests/aml-dependency.test.js` fails once with the same reason. The gate
+  stays red without the calendar; a skip never turns a missing organ green.
+* AGENTS.md now names the submodule step as part of the gate. CI already
+  checks out submodules; its result is unchanged.
+* Debian 13 x86_64, Node 22.23.5, AML `e5d5f1f`. With `deps/aml`: 149/149 pass.
+  With an empty `deps/aml`: 117 pass, 1 fail (the named cause), 31 skipped.
+  No runtime file changed.
+
 ## 2026-11-13 — Unchanged sources must survive the model's retelling
 
 Starting at `771a6e0`, probe the negative cases of saved-answer comparison.

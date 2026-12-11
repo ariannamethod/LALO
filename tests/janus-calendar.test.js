@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { FactLedger } from '../src/ledger.js';
@@ -13,7 +14,7 @@ const epoch = Date.UTC(2024, 9, 3, 12);
 const base = { subject: 'fixture:crossing', predicate: 'open', source: 'fixture:observation', value: true, validTo: null };
 const calendarCall = (host, id, knownAt, extra) => host.call('lalo_calendar', { id, knownAt, ...extra });
 
-test('JANUS noon, civil midnight and the two millisecond clocks refer to the named revision', async () => {
+test('JANUS noon, civil midnight and the two millisecond clocks refer to the named revision', { skip: amlMissing }, async () => {
   const world = new FactLedger();
   world.add({ ...base, id: 'old', validFrom: epoch - 1, recordedAt: epoch + 2 });
   world.add({ ...base, id: 'new', supersedes: 'old', validFrom: epoch, validTo: epoch + 1, recordedAt: epoch + 3 });
@@ -40,7 +41,7 @@ test('JANUS noon, civil midnight and the two millisecond clocks refer to the nam
   assert.equal(encodeJournal(world), snapshot);
 });
 
-test('a future occurrence has a signed lag; independent origin receipts give different perspectives', async () => {
+test('a future occurrence has a signed lag; independent origin receipts give different perspectives', { skip: amlMissing }, async () => {
   const world = new FactLedger();
   world.add({ ...base, id: 'first', validFrom: -86400000, recordedAt: -2 });
   world.add({ ...base, id: 'second', validFrom: 0, recordedAt: -1 });
@@ -57,7 +58,7 @@ test('a future occurrence has a signed lag; independent origin receipts give dif
   assert.equal((await calendarCall(createToolHost(world, { maxResultBytes: 1024 }), 'second', -1, { originId: 'first' })).error.code, 'RESULT_BUDGET');
 });
 
-test('calendar domain failure preserves a valid ledger receipt and its background evidence', async () => {
+test('calendar domain failure preserves a valid ledger receipt and its background evidence', { skip: amlMissing }, async () => {
   const world = await createBackground();
   const at = Date.UTC(10000, 0, 1);
   await world.receive({ kind: 'usgs', receivedAt: at + 2, feed: collection(quake({ time: at, updated: at + 1 })) });
@@ -68,7 +69,7 @@ test('calendar domain failure preserves a valid ledger receipt and its backgroun
   assert.equal(items[0].facts.length, 8);
 });
 
-test('Don rewinds a revised occurrence, and the pre-calendar v2 world still reproduces its saved context', async () => {
+test('Don rewinds a revised occurrence, and the pre-calendar v2 world still reproduces its saved context', { skip: amlMissing }, async () => {
   const saved = JSON.parse(await readFile(new URL('./fixtures/background-v2.json', import.meta.url), 'utf8'));
   const world = await createBackground();
   const t = QUAKETIME;

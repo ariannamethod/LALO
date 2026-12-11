@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { createToolHost } from '../src/tools.js';
 import { FactLedger } from '../src/ledger.js';
@@ -7,7 +8,7 @@ import { tuesday, friday, saturday, fridayQuery, lateReports } from './fixtures/
 const history = (host, query) => host.call('lalo_history', query);
 const ids = result => result.data.items.map(f => f.id);
 
-test('Friday finds a correction to Tuesday without an ID; Thursday still knows the original', async () => {
+test('Friday finds a correction to Tuesday without an ID; Thursday still knows the original', { skip: amlMissing }, async () => {
   const host = createToolHost(lateReports());
   const full = await history(host, fridayQuery);
   assert.deepEqual(ids(full), ['correction', 'other-report']);
@@ -24,7 +25,7 @@ test('Friday finds a correction to Tuesday without an ID; Thursday still knows t
   assert.deepEqual(ids(await history(host, { ...fridayQuery, predicate: 'different' })), []);
 });
 
-test('open bounds, equal endpoints, one-millisecond edges and offset count only matching rows', async () => {
+test('open bounds, equal endpoints, one-millisecond edges and offset count only matching rows', { skip: amlMissing }, async () => {
   const host = createToolHost(lateReports());
   const read = args => history(host, { knownAt: saturday, ...args });
   assert.deepEqual(ids(await read({ receivedFrom: saturday })), ['saturday-update']);
@@ -45,7 +46,7 @@ test('open bounds, equal endpoints, one-millisecond edges and offset count only 
   }
 });
 
-test('JANUS checks only the relevant clock in known candidate rows; plain history retains its synchronous response', async () => {
+test('JANUS checks only the relevant clock in known candidate rows; plain history retains its synchronous response', { skip: amlMissing }, async () => {
   const world = new FactLedger(), fact = { subject: 'fixture:a', predicate: 'note', value: 1, source: 'fixture:good', validTo: null };
   world.add({ ...fact, id: 'zero', validFrom: -1, recordedAt: 0 });
   world.add({ ...fact, id: 'bad-date', source: 'fixture:outside', validFrom: Number.MIN_SAFE_INTEGER, recordedAt: 1 });
@@ -60,7 +61,7 @@ test('JANUS checks only the relevant clock in known candidate rows; plain histor
   assert.equal((await history(host, { knownAt: 1, occurredBefore: 0 })).error.code, 'CALENDAR_RANGE');
 });
 
-test('byte-limited history advances by whole matching receipts and reports an oversized row', async () => {
+test('byte-limited history advances by whole matching receipts and reports an oversized row', { skip: amlMissing }, async () => {
   const world = new FactLedger();
   const fact = { subject: 'fixture:a', predicate: 'note', source: 'fixture:good', validFrom: 1, validTo: null, recordedAt: 3 };
   for (const [id, value] of [['a', 'é'.repeat(200)], ['b', 'é'.repeat(200)], ['c', 'é'.repeat(800)]])

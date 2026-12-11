@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createBackground } from '../src/background.js';
@@ -58,7 +59,7 @@ test('regional rewind resolves USGS corrections before filtering and leaves unlo
   assert.equal(now.items.length, 1); assert.match(now.items[0].subject, /^firms:/);
 });
 
-test('the v5 weather projection from 50f215b replays even with a same-cutoff FIRMS receipt', async () => {
+test('the v5 weather projection from 50f215b replays even with a same-cutoff FIRMS receipt', { skip: amlMissing }, async () => {
   const world = await createBackground();
   await world.receive(weatherFrame('clouds', [noon - minute], noon, noon));
   const v5 = JSON.parse(await readFile(new URL('./fixtures/background-v5.json', import.meta.url), 'utf8'));

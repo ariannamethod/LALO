@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { createToolHost } from '../src/tools.js';
 import { FactLedger } from '../src/ledger.js';
@@ -28,7 +29,7 @@ function comparison(current, restored, options = {}) {
   return (args = {}) => host.call('lalo_compare_reading', { sequence: 2, head, knownAt: saturday, ...args });
 }
 
-test('saved Thursday answer sees Friday reversal and Saturday return on its original world instant', async () => {
+test('saved Thursday answer sees Friday reversal and Saturday return on its original world instant', { skip: amlMissing }, async () => {
   const now = lateReports(), before = ledgerOf(now.entries().slice(0, 1));
   const restored = await saved(before), original = structuredClone(restored), compare = comparison(now, restored);
   const { data } = await compare();
@@ -44,7 +45,7 @@ test('saved Thursday answer sees Friday reversal and Saturday return on its orig
   assert.equal((await compare({ knownAt: friday - 2 })).error.code, 'INVALID_ARGUMENTS');
 });
 
-test('fixed snapshot distinguishes previously masked receipts from new arrivals and ignores old page offsets', async () => {
+test('fixed snapshot distinguishes previously masked receipts from new arrivals and ignores old page offsets', { skip: amlMissing }, async () => {
   const now = lateReports(), before = ledgerOf(now.entries().slice(0, 3));
   const restored = await saved(before, { ...query, sinceKnownAt: tuesday, offset: 1, limit: 1 });
   assert.deepEqual(restored.receipt.action.result.data.items, []);
@@ -55,7 +56,7 @@ test('fixed snapshot distinguishes previously masked receipts from new arrivals 
   assert.equal(next.nextOffset, null); assert.deepEqual(first.comparison, next.comparison);
 });
 
-test('new receipts at or before the saved cutoff retain their actual timestamps and one atomic state per batch', async () => {
+test('new receipts at or before the saved cutoff retain their actual timestamps and one atomic state per batch', { skip: amlMissing }, async () => {
   const [base] = lateReports().entries();
   const before = ledgerOf([base]), now = ledgerOf([base]);
   now.add({ ...base, id: 'peer-no', value: false });
@@ -69,7 +70,7 @@ test('new receipts at or before the saved cutoff retain their actual timestamps 
   }
 });
 
-test('independent corroboration, no change, and restored original evidence remain distinguishable', async () => {
+test('independent corroboration, no change, and restored original evidence remain distinguishable', { skip: amlMissing }, async () => {
   const [base] = lateReports().entries(), before = ledgerOf([base]), now = ledgerOf([base]), restored = await saved(before);
   const unchanged = (await comparison(now, restored)()).data;
   assert.equal(unchanged.comparison.samePremises, true); assert.equal(unchanged.timeline.changeCount, 0);
@@ -83,7 +84,7 @@ test('independent corroboration, no change, and restored original evidence remai
   assert.equal(withdrawn.items[1].role, null); assert.equal(withdrawn.items[1].removedRole, 'supporting');
 });
 
-test('magnitude comparison retains the stored threshold and names the displaced unknown premise', async () => {
+test('magnitude comparison retains the stored threshold and names the displaced unknown premise', { skip: amlMissing }, async () => {
   const [base] = lateReports().entries(), old = { ...base, predicate: 'magnitude', value: null };
   const original = ledgerOf([old]), now = ledgerOf([old]);
   now.add({ ...old, id: 'measured', value: 3.5, supersedes: old.id, recordedAt: friday });
@@ -105,7 +106,7 @@ test('comparison rejects a shortened world, a rewritten source, an unreproduced 
   assert.equal((await createToolHost(before).call('lalo_compare_reading', {})).error.code, 'UNKNOWN_TOOL');
 });
 
-test('comparison clips by bytes without dropping peer receipts or changing their shared verdict', async () => {
+test('comparison clips by bytes without dropping peer receipts or changing their shared verdict', { skip: amlMissing }, async () => {
   const [base] = lateReports().entries(), before = ledgerOf([base]), now = ledgerOf([base]);
   for (let i = 0; i < 12; i++) now.add({ ...base, id: 'peer-' + i, value: false, recordedAt: friday, source: 'x'.repeat(830) });
   const compare = comparison(now, await saved(before), { maxResultBytes: 4096 });
@@ -122,7 +123,7 @@ test('comparison clips by bytes without dropping peer receipts or changing their
   assert.deepEqual(ids, now.entries().slice(1).map(f => f.id));
 });
 
-test('two-clock readings and saved-world changes match an independent append-only reference', async () => {
+test('two-clock readings and saved-world changes match an independent append-only reference', { skip: amlMissing }, async () => {
   // The reference retires predecessors in order before testing world intervals.
   // It uses neither ledger.asOf nor any production rule or calendar function.
   function reference(records, at, args) {
