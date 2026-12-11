@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createBackground } from '../src/background.js';
@@ -8,7 +9,7 @@ import { feed, fire, minute, noon } from './fixtures/gev-firms.js';
 import { weatherFrame } from './fixtures/gev-weather.js';
 import { collection, quake } from './fixtures/usgs.js';
 
-test('a late fix changes the retrospective noon region and preserves the original answer and runtime receipt', async () => {
+test('a late fix changes the retrospective noon region and preserves the original answer and runtime receipt', { skip: amlMissing }, async () => {
   const world = await createBackground();
   for (const frame of route()) await world.receive(frame);
   const read = override => selectBackground(world.journal(), { ...request, ...override });
@@ -90,7 +91,7 @@ test('meter-rounded distances cross the dateline, include the boundary, exclude 
   assert.equal((await read(222)).eligible, 1);
 });
 
-test('a v6 rectangle from the merged implementation keeps its location count, payload and policy', async () => {
+test('a v6 rectangle from the merged implementation keeps its location count, payload and policy', { skip: amlMissing }, async () => {
   const saved = JSON.parse(await readFile(new URL('./fixtures/background-v6.json', import.meta.url), 'utf8'));
   const world = await createBackground();
   await world.receive(feed([fire()]));

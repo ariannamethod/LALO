@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { amlMissing } from './aml.js';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
@@ -58,7 +59,7 @@ test('bounded framing survives split UTF-8, multiple lines, malformed bytes and 
   assert.equal(frames.length, 6);
 });
 
-test('real stdio process serves discovery and two-clock calls, recovers from bad frames and exits on EOF', async () => {
+test('real stdio process serves discovery and two-clock calls, recovers from bad frames and exits on EOF', { skip: amlMissing }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'lalo-mcp-'));
   try {
     const file = join(dir, 'world.json'); await writeFile(file, encodeJournal(fixture()));

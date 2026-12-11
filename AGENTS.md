@@ -37,7 +37,8 @@ language, ontology and declared position. Preserve its text and meaning.
 - Exhausted budgets, unavailable sources and incomplete inference must be
   observable. Silent eviction or a fabricated successful answer is a defect.
 - Keep core tests offline and deterministic. Run the narrow gate, then the
-  relevant suite. Current gate: `node --test tests/*.test.js`; demo:
+  relevant suite. Current gate: `git submodule update --init deps/aml`, then
+  `node --test tests/*.test.js`; demo:
   `node examples/earthquake.js`. Keep fixtures visibly synthetic.
 - Record commands, environment and outcomes. A mobile or speed claim needs
   measurements on that target. A failed experiment belongs in the log too.
