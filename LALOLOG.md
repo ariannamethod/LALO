@@ -3,6 +3,29 @@
 The engineering record. New entries first. README keeps the pulse; this file
 keeps the measurements, decisions, sources and scars.
 
+## 2026-12-14 — An oversized action hears its 413
+
+Starting at `eb46d6c`, the opt-in test at `tests/action-http.test.js:24`
+failed on macOS in 9 of 20 runs, always on the 2.1 MB action. Its
+`Content-Length` exceeds the budget, so the handler answered 413 with
+`Connection: close` before reading the body. Node then closed the socket over
+about 2 MB of unread upload. The kernel answers unread bytes with a reset, and
+the reset sometimes reached `fetch` before the status: `ECONNRESET` instead of
+413. The chunked overflow at line 100 has the same shape.
+
+* `reply()` still sends an error status at once and still closes the
+  connection afterwards. While the upload is unfinished, it now discards the
+  rest of the body and ends the response when the request ends. A client that
+  stops sending keeps its status and loses the socket after `bodyMs` (5 s).
+  Successful replies and fully read requests take the old path.
+* macOS 26.4.1 arm64, Node 26.13.0, AML `e5d5f1f`. `tests/action-http.test.js`:
+  0 of 30 runs failed; with the change stashed, 5 of 10 failed again. Full
+  gate: 149/149. A raw client that declared 3,000,000 bytes and sent 1 KB read
+  `413 Payload Too Large` after 4 ms; the server closed that socket at 5,016 ms
+  and answered the next action.
+* Measured on macOS only; CI covers Linux on Node 24.14.0. No test file
+  changed.
+
 ## 2026-12-11 — A missing calendar names itself once
 
 Starting at `a6538ce`, run the core gate in a fresh clone without

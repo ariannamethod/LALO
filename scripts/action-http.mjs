@@ -29,12 +29,18 @@ function body(req) {
 }
 export function actionHandler({ enabled = false, routerFactory = createNativeRouter, memory } = {}) {
   let router, busy = false, closed = false;
-  function reply(res, status, value) {
+  function reply(res, status, value, req) {
     const content = JSON.stringify(value);
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
       'Content-Length': Buffer.byteLength(content),
       ...(status === 200 ? {} : { Connection: 'close' }) });
-    res.end(content);
+    if (!req || req.complete) { res.end(content); return; }
+    // Closing over unread upload bytes resets the socket, and the reset can reach the client before
+    // this status. Send it now, discard the rest of the upload, then close.
+    res.write(content);
+    const timer = setTimeout(() => req.socket.destroy(), ACTION_HTTP_BUDGET.bodyMs);
+    res.once('close', () => clearTimeout(timer));
+    req.once('end', () => res.end()).resume();
   }
   return {
     async handle(req, res, operation = 'action') {
@@ -84,7 +90,7 @@ export function actionHandler({ enabled = false, routerFactory = createNativeRou
         }
         reply(res, 200, trace);
       } catch (error) {
-        if (!res.destroyed) reply(res, error.status || 400, { error: String(error.message).slice(0, 400) });
+        if (!res.destroyed) reply(res, error.status || 400, { error: String(error.message).slice(0, 400) }, req);
       } finally { if (ownsSlot) busy = false; }
     },
     async close() { closed = true; if (router) await (await router).close(); },
